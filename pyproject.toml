@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ds2svc"
+version = "0.0.1"
+description = "Restore SVC models disguised as OpenUTAU/DiffSinger voicebanks, and run inference."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = [
+    "onnx>=1.14",
+    "onnxruntime>=1.16",
+    "numpy>=1.23",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+infer = [
+    "torch>=2.0",
+    "torchaudio>=2.0",
+    "transformers>=4.30",
+    "librosa>=0.10",
+    "soundfile",
+]
+extract = [
+    "torch>=2.0",
+    "librosa>=0.10",
+    "onnxslim",
+]
+webui = ["streamlit>=1.30", "soundfile"]
+realtime = ["sounddevice", "FreeSimpleGUI", "torchfcpe"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+ds2svc = "ds2svc.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["ds2svc*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

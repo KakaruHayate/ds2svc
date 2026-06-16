@@ -1,0 +1,9 @@
+{
+  "_comment": "COPY this file to local_banks.json (gitignored) and fill in real paths.",
+  "_comment2": "Anonymized fixture IDs keep real voicebank names out of the repo.",
+  "banks": {
+    "sample-rvc":   {"zip": "/path/to/utai_rvc_bank.zip",  "expect": "utai_rvc"},
+    "sample-ddsp":  {"zip": "/path/to/ddsp_svs_bank.zip",  "expect": "ddsp_svs"},
+    "sample-legit": {"zip": "/path/to/legit_diffsinger.zip", "expect": "legit"}
+  }
+}

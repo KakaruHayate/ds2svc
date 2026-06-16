@@ -216,3 +216,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ─── ds2svc local artifacts (never commit real voicebanks or weights) ───
+# Local mapping of anonymized fixture IDs -> real .zip paths (privacy)
+tests/fixtures/local_banks.json
+# Real voicebank archives / extracted contents
+*.zip
+banks/
+_inspect/
+_refs/
+# Downloaded model weights (rmvpe, fcpe, contentvec, pc-nsf-hifigan)
+assets/rmvpe/
+assets/fcpe/
+assets/contentvec/
+assets/pc_nsf_hifigan/
+# Extraction outputs
+artifacts/
+output/
