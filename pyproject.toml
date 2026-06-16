@@ -1,20 +1,41 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=64", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ds2svc"
-version = "0.0.1"
-description = "Restore SVC models disguised as OpenUTAU/DiffSinger voicebanks, and run inference."
+version = "0.1.0"
+description = "Restore SVC models disguised as OpenUTAU/DiffSinger voicebanks"
 readme = "README.md"
 license = { text = "MIT" }
+authors = [
+    { name = "Kakaru Hayate", email = "kakaru.hayate@gmail.com" },
+]
 requires-python = ">=3.9"
+keywords = ["svc", "rvc", "ddsp", "voice-conversion", "diffsinger", "onnx"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "onnx>=1.14",
     "onnxruntime>=1.16",
     "numpy>=1.23",
     "pyyaml>=6.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/KakaruHayate/ds2svc"
+Repository = "https://github.com/KakaruHayate/ds2svc.git"
+"Bug Tracker" = "https://github.com/KakaruHayate/ds2svc/issues"
 
 [project.optional-dependencies]
 infer = [
