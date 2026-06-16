@@ -2,6 +2,7 @@
 
 [![PyPI version](https://img.shields.io/pypi/v/ds2svc)](https://pypi.org/project/ds2svc/)
 [![Python versions](https://img.shields.io/pypi/pyversions/ds2svc)](https://pypi.org/project/ds2svc/)
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/KakaruHayate/ds2svc)
 
 Restore SVC models that have been **disguised as OpenUTAU-compatible DiffSinger
 voicebanks**, and run inference on the recovered model.
