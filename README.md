@@ -1,5 +1,8 @@
 # ds2svc
 
+[![PyPI version](https://img.shields.io/pypi/v/ds2svc)](https://pypi.org/project/ds2svc/)
+[![Python versions](https://img.shields.io/pypi/pyversions/ds2svc)](https://pypi.org/project/ds2svc/)
+
 Restore SVC models that have been **disguised as OpenUTAU-compatible DiffSinger
 voicebanks**, and run inference on the recovered model.
 
@@ -8,14 +11,43 @@ are existing SVC models (RVC, DDSP-SVC) repackaged to run on a DiffSinger ONNX
 API. This harms the open community's trust and safety. `ds2svc` identifies such
 banks, extracts the genuine SVC model back out, and provides inference.
 
+## Installation
+
+### From PyPI (recommended)
+
+```bash
+pip install ds2svc                     # detection + extraction only
+pip install 'ds2svc[infer]'            # + inference (torch, transformers, librosa)
+pip install 'ds2svc[infer,realtime]'   # + realtime GUI (sounddevice, FreeSimpleGUI)
+pip install 'ds2svc[infer,webui]'      # + Streamlit WebUI
+```
+
+> **PyTorch note:** `torch` is not distributed via PyPI in all configurations.
+> If the install fails, install PyTorch separately following the
+> [official guide](https://pytorch.org), then run the pip command again.
+
+### From source
+
+```bash
+git clone https://github.com/KakaruHayate/ds2svc.git
+cd ds2svc
+pip install -e .[infer,realtime]
+```
+
+### Weights
+
+Several model weights need to be downloaded before inference works. See the
+[manual download guide](MANUAL_DOWNLOADS.md) for details and URLs.
+
+---
+
 ## What it does
 
 1. **Detect** — load a voicebank ZIP, read its yaml manifest, and inspect the
    ONNX **graph internals** (not just config) to decide whether it is a legitimate
    DiffSinger bank or a disguised SVC model.
-2. **Extract** *(in progress)* — recover the SVC ONNX with clean inputs
-   (`cvec_units` + `f0`).
-3. **Infer** *(planned)* — Streamlit WebUI + realtime inference.
+2. **Extract** — recover the SVC ONNX with clean inputs (`cvec_units` + `f0`).
+3. **Infer** — run inference via CLI, Streamlit WebUI, or realtime GUI.
 
 Supported disguises:
 
@@ -23,6 +55,34 @@ Supported disguises:
 |--------|----------|----------|--------------------------|
 | [UTAI](https://github.com/SaigyoYuyuko/Utai) | [RVC](https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI) | RVC packed as a "vocoder" | `(units[768], f0) → waveform` |
 | [DDSP-SVS](https://github.com/myueqf/DDSP-SVS) | [DDSP-SVC](https://github.com/yxlllc/DDSP-SVC) | DDSP-SVC packed inside the "acoustic" model | `(units[768], f0, volume) → mel → pc-nsf-hifigan` |
+
+## Quick start
+
+```bash
+# 1. Detect a voicebank
+ds2svc detect suspicious_bank.zip
+#   → verdict: utai_rvc (RVC-based)
+
+# 2. Extract the SVC model
+ds2svc extract suspicious_bank.zip --out artifacts/my_svc
+
+# 3. Run inference on a dry vocal
+ds2svc infer artifacts/my_svc --in vocal.wav --out converted.wav --f0 fcpe
+```
+
+### WebUI
+
+```bash
+pip install 'ds2svc[infer,webui]'
+streamlit run $(python -c "import ds2svc.webui.app; print(ds2svc.webui.app.__file__)")
+```
+
+### Realtime GUI
+
+```bash
+pip install 'ds2svc[infer,realtime]'
+ds2svc realtime artifacts/my_svc
+```
 
 ## Detection signatures
 
@@ -37,47 +97,6 @@ fake, and unusual-but-legit banks exist):
 - DSP ops alone (`Sin`/`Cos`/`CumSum`/`RandomNormalLike`) are **not** used — they
   also appear in genuine DiffSinger diffusion backbones.
 
-## Usage
-
-```bash
-pip install -e .[infer,realtime]
-ds2svc detect path/to/bank.zip
-ds2svc extract path/to/bank.zip --out artifacts/<id>
-ds2svc infer artifacts/<id> --in vocal.wav --out converted.wav --f0 fcpe
-ds2svc realtime artifacts/<id>
-```
-
-See [MANUAL_DOWNLOADS.md](MANUAL_DOWNLOADS.md) for offline weight installation.
-
-## Status
-
-- [x] Voicebank ZIP reader + manifest resolver (paths resolved relative to yaml)
-- [x] ONNX graph probe + detection (RVC / DDSP-SVS / legit)
-- [x] **UTAI/RVC extraction** — graph-surgery excision of the empty-index
-      `TopK` chain, input rename `mel`→`cvec_units`. Output:
-      `(cvec_units[1,T,768], f0[1,T]) → waveform[1,N]` at 44.1 kHz,
-      `net_g` (encoder + flow + NSF decoder) preserved byte-for-byte.
-- [x] **DDSP-SVS extraction** — bit-lossless weight-port into a rebuilt
-      `Unit2Wav` (`CombSubSuperFast` + `RectifiedFlow`/`LYNXNet2`), re-exported
-      as a **single** ONNX `(cvec_units[1,T,768], f0[1,T], volume[1,T]) →
-      mel[1,T,128]` (ReFlow loop baked in). Pair with `pc-nsf-hifigan` for audio;
-      the mel→wav stage can later be merged into this graph for a one-shot
-      audio-output model.
-- [x] **Inference frontend** — ContentVec (`lengyue233/content-vec-best`),
-      f0 (fcpe/rmvpe), volume, pc-nsf-hifigan vocoder, and a unified
-      `load_model(ModelDir) → infer(audio, sr, key_shift, f0_method)` that
-      auto-selects RVC or DDSP path from ``ds2svc_meta.json``.
-- [x] **Realtime GUI** — FreeSimpleGUI + sounddevice stream with sliding
-      buffer, SOLA crossfade, correlation-based overlap alignment, f0=fcpe
-      default. ``ds2svc realtime <model_dir>``.
-- [x] **Streamlit WebUI** — drag-drop vocal WAV → convert → preview + download.
-      Auto-caches model, persists output across re-renders.
-      ``streamlit run ds2svc/webui/app.py``
-- [x] [**Manual download guide**](MANUAL_DOWNLOADS.md) for offline weight
-      placement, with per-file URLs and directory layout.
-
-See [PLAN.md](PLAN.md) for the full design.
-
 ## Development
 
 Tests reference private voicebanks by anonymized IDs. Copy
@@ -85,6 +104,7 @@ Tests reference private voicebanks by anonymized IDs. Copy
 point the IDs at your local archives, then:
 
 ```bash
+pip install 'ds2svc[dev]'
 pytest
 ```
 
